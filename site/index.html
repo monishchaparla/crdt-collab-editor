@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crdt-collab-editor — Planned</title>
+<meta name="description" content="Plan for a real-time collaborative text editor built on a hand-written sequence CRDT with WebSocket sync, offline merge, presence and a convergence test harness. Planned, not yet built.">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1b1f24;
+    --muted: #4d5560;
+    --line: #d5d9de;
+    --card: #f5f6f8;
+    --accent: #1d4ed8;
+    --badge-bg: #fff3c4;
+    --badge-fg: #5c4400;
+    --badge-line: #d8b640;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101319;
+      --fg: #e7eaee;
+      --muted: #aab2bd;
+      --line: #2c333d;
+      --card: #181d25;
+      --accent: #8fb0ff;
+      --badge-bg: #3a2f08;
+      --badge-fg: #ffe38a;
+      --badge-line: #8a6d12;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); }
+  a:focus-visible, .skip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .skip {
+    position: absolute; left: 1rem; top: -4rem;
+    background: var(--bg); color: var(--fg); padding: .5rem .75rem; border: 2px solid var(--accent);
+  }
+  .skip:focus { top: 1rem; }
+  .wrap { max-width: 56rem; margin: 0 auto; padding: 0 1rem; }
+  header { border-bottom: 1px solid var(--line); padding: 2.5rem 0 2rem; }
+  .badge {
+    display: inline-block; padding: .2rem .7rem; border-radius: 999px;
+    background: var(--badge-bg); color: var(--badge-fg); border: 1px solid var(--badge-line);
+    font-size: .875rem; font-weight: 600;
+  }
+  h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; margin: .75rem 0 .5rem; }
+  h2 { font-size: 1.4rem; margin: 0 0 .75rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .25rem; }
+  .lede { color: var(--muted); font-size: 1.1rem; max-width: 42rem; margin: 0 0 1.25rem; }
+  .btn {
+    display: inline-block; padding: .55rem 1rem; border: 2px solid var(--accent); border-radius: 6px;
+    color: var(--accent); font-weight: 600; text-decoration: none;
+  }
+  .btn:hover { background: var(--accent); color: var(--bg); }
+  section { padding: 2rem 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+  .card p { margin: 0; color: var(--muted); }
+  ol.flow { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .5rem; }
+  ol.flow li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .9rem; margin: 0; }
+  ol.flow li strong { display: block; }
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 34rem; }
+  th, td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; }
+  caption { text-align: left; color: var(--muted); padding-bottom: .5rem; }
+  ul { padding-left: 1.2rem; }
+  li { margin: .25rem 0; }
+  footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="wrap">
+    <span class="badge">Planned — implementation not started yet</span>
+    <h1>crdt-collab-editor</h1>
+    <p class="lede">A real-time collaborative text editor on a hand-written sequence CRDT. Several people edit one document at once, including offline, and every copy converges to the same text.</p>
+    <a class="btn" href="https://github.com/monishchaparla/crdt-collab-editor">View the plan on GitHub</a>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section aria-labelledby="problem">
+    <h2 id="problem">The problem</h2>
+    <p>Two people type in the same document. Each sees their own keystrokes instantly, so edits happen on different copies and arrive in different orders. The editor must never lose an edit, must end with identical text everywhere, must keep each person's intent, must survive offline edits, and must show who else is present.</p>
+  </section>
+
+  <section aria-labelledby="arch">
+    <h2 id="arch">Planned architecture</h2>
+    <ol class="flow">
+      <li><strong>Browser client</strong>React/Next.js with a CodeMirror 6 editor, a local CRDT replica, an IndexedDB log of pending edits, and cursor anchors.</li>
+      <li><strong>WebSocket sync</strong>A state-vector handshake sends exactly the operations the other side is missing. The same path handles first load, reconnect and offline merge.</li>
+      <li><strong>Node sync server</strong>Per-document rooms relay operations and presence. It runs the same CRDT package as the client but does not transform operations.</li>
+      <li><strong>Persistence</strong>Append-only operation log plus periodic snapshots in SQLite. Loading a document means latest snapshot plus later operations.</li>
+    </ol>
+    <p>The full Mermaid diagrams are in the <a href="https://github.com/monishchaparla/crdt-collab-editor#architecture">README</a>.</p>
+  </section>
+
+  <section aria-labelledby="crdt">
+    <h2 id="crdt">CRDT choice</h2>
+    <p>Decision: write the sequence CRDT by hand (RGA first, Fugue-style ordering as a stretch) and keep Yjs only as a comparison baseline. The point is to understand and test convergence, not to call a library.</p>
+    <div class="grid">
+      <div class="card"><h3>Why not just Yjs</h3><p>It is excellent, but it hides the interesting part: unique IDs, causal order, tombstones and tie-breaking.</p></div>
+      <div class="card"><h3>Why RGA</h3><p>Small enough to build in weeks and easy to reason about. Concurrent inserts at the same spot are ordered by ID so every replica agrees.</p></div>
+      <div class="card"><h3>Known costs</h3><p>Tombstones grow memory, position lookup needs an index, and plain RGA may interleave concurrent typing. Each will be measured before it is optimised.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="harness">
+    <h2 id="harness">Convergence test harness</h2>
+    <p>Seeded random edits on several replicas with delayed, reordered, duplicated and partitioned messages. After everything is delivered, every replica must hold identical text and identical internal structure. Any failing seed can be replayed with one command.</p>
+  </section>
+
+  <section aria-labelledby="milestones">
+    <h2 id="milestones">Milestones</h2>
+    <div class="table-scroll">
+      <table>
+        <caption>All milestones are not started.</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Milestone</th><th scope="col">Done when</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">M0</th><td>Scaffold and protocol</td><td>Workspaces build, CI runs, wire protocol documented.</td></tr>
+          <tr><th scope="row">M1</th><td>RGA core</td><td>Insert, delete, integrate; tests for concurrent, duplicate and out-of-order operations.</td></tr>
+          <tr><th scope="row">M2</th><td>Convergence harness</td><td>Seeded simulation asserts identical final state; failures replayable.</td></tr>
+          <tr><th scope="row">M3</th><td>Sync server</td><td>Two clients converge through the server; restart loses nothing acknowledged.</td></tr>
+          <tr><th scope="row">M4</th><td>Editor UI</td><td>Two tabs edit live; remote edits do not jolt the local cursor.</td></tr>
+          <tr><th scope="row">M5</th><td>Offline merge</td><td>Edit offline, reload, reconnect, all replicas match; automated partition test.</td></tr>
+          <tr><th scope="row">M6</th><td>Presence</td><td>Named cursors anchored to character IDs, cleaned up on disconnect.</td></tr>
+          <tr><th scope="row">M7</th><td>Persistence</td><td>Survives restart; snapshot-then-replay equals full replay.</td></tr>
+          <tr><th scope="row">M8</th><td>Load tests</td><td>Scenarios run; results and machine description committed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="measure">
+    <h2 id="measure">What will be measured</h2>
+    <p>No numbers are claimed yet. Targets will be set after a baseline run and recorded in the repository.</p>
+    <ul>
+      <li>End-to-end propagation latency (p50, p95, p99) as concurrent clients per document increase.</li>
+      <li>Server throughput, CPU and memory; memory per character with and without tombstones.</li>
+      <li>Catch-up time in a reconnect storm and cold-load time for a large document.</li>
+      <li>Convergence across many seeds with zero divergences, and a Yjs baseline for comparison.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Planned project by Monish Chaparla. Nothing here is built yet. <a href="https://github.com/monishchaparla/crdt-collab-editor">Source and plan on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
