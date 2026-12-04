@@ -71,6 +71,27 @@ describe('sync server', () => {
     expect(a.doc.debugStructure()).toBe(b.doc.debugStructure());
   });
 
+  it('offline edits survive a page reload (new replica id) and merge', async () => {
+    const s = await server();
+    const a = client(s.port, 'a');
+    const b = client(s.port, 'b');
+    await Promise.all([a.whenSynced(), b.whenSynced()]);
+    a.insert(0, 'base text');
+    await waitFor(() => b.doc.length === 9);
+    b.disconnect();
+    b.insert(4, ' offline'); // never sent
+    a.insert(0, 'online ');
+    // "Reload": what store.ts does, merging the stored snapshot into a fresh replica id.
+    const stored = JSON.parse(JSON.stringify(b.doc.snapshot()));
+    const fresh = new Doc('b2');
+    fresh.apply(Doc.fromSnapshot('tmp', stored).opsSince({}));
+    const b2 = client(s.port, 'b2', 'doc1', fresh);
+    await b2.whenSynced();
+    await waitFor(() => a.doc.toString() === b2.doc.toString() && a.doc.length === 24);
+    expect(a.doc.toString()).toBe('online base offline text');
+    await waitFor(() => b2.fullyAcked);
+  });
+
   it('relays presence and cleans it up on disconnect', async () => {
     const s = await server();
     const a = client(s.port, 'a');

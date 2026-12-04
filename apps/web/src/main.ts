@@ -16,7 +16,7 @@ const params = new URLSearchParams(location.search);
 let docId = location.pathname.match(/\/doc\/([A-Za-z0-9_-]{1,64})\/?$/)?.[1] ?? params.get('doc') ?? '';
 if (!/^[A-Za-z0-9_-]{1,64}$/.test(docId)) {
   docId = randomId(10);
-  const url = import.meta.env.PROD ? `/doc/${docId}${location.search}` : `?doc=${docId}`;
+  const url = import.meta.env.PROD ? `/doc/${docId}` : `?doc=${docId}`;
   history.replaceState(null, '', url);
 }
 const rid = randomId(8); // fresh per page load, so two tabs never share a replica id
@@ -33,8 +33,19 @@ function loadUser(): User {
 const user = loadUser();
 localStorage.setItem('cce:user', JSON.stringify(user));
 
-const serverParam = params.get('server') ?? import.meta.env.VITE_SYNC_URL ?? '';
-const serverUrl = /^wss?:\/\/[^\s]+$/.test(serverParam) ? serverParam : '';
+// The sync endpoint comes from the build. A ?server= override is honoured only for a local
+// server, so a crafted link cannot send this browser's copy of a document to another host.
+function syncUrl(): string {
+  const local = params.get('server') ?? '';
+  try {
+    const u = new URL(local);
+    if (/^wss?:$/.test(u.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) return u.href;
+  } catch {
+    /* not a URL */
+  }
+  return /^wss:\/\/\S+$/.test(import.meta.env.VITE_SYNC_URL ?? '') ? import.meta.env.VITE_SYNC_URL! : '';
+}
+const serverUrl = syncUrl();
 
 // ---- wiring ----------------------------------------------------------------
 
@@ -108,7 +119,7 @@ $('share').addEventListener('click', async () => {
 });
 
 $('new').addEventListener('click', () => {
-  location.href = import.meta.env.PROD ? `/doc/${randomId(10)}${location.search}` : `?doc=${randomId(10)}`;
+  location.href = import.meta.env.PROD ? `/doc/${randomId(10)}` : `?doc=${randomId(10)}`;
 });
 
 const netBtn = $<HTMLButtonElement>('net');

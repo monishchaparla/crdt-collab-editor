@@ -60,7 +60,8 @@ export async function startServer(opts: ServerOptions): Promise<SyncServer> {
   const http = createHttp((req, res) => {
     if (req.url === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ ok: true, rooms: rooms.size }));
+      const { rss, heapUsed } = process.memoryUsage();
+      res.end(JSON.stringify({ ok: true, rooms: rooms.size, rss, heapUsed, cpu: process.cpuUsage() }));
       return;
     }
     res.writeHead(404).end();
