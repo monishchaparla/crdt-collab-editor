@@ -71,6 +71,8 @@ export class Doc {
   /** Ops waiting for their author's previous op or for their origin/target. */
   private pending = new Map<string, Op>();
   private visible = 0;
+  /** Visible index of the most recently inserted node; makes runs O(1) per char. */
+  private lastIns: { node: Node; index: number } | null = null;
 
   constructor(replica: string) {
     if (!replica || replica.includes(':')) throw new Error('replica id must be non-empty and contain no ":"');
@@ -280,6 +282,7 @@ export class Doc {
       if (target.deleted) return null; // concurrent delete of the same char
       const index = this.visibleIndexOf(target);
       target.deleted = true;
+      this.lastIns = null;
       this.visible--;
       return { t: 'del', index, length: 1 };
     }
@@ -293,6 +296,9 @@ export class Doc {
     left.next = node;
     this.index.set(k, node);
     this.visible++;
-    return { t: 'ins', index: this.visibleIndexOf(node), text: op.c };
+    // left is the previous node in the list; if it is the last insert (still visible), we know its index.
+    const index = this.lastIns?.node === left ? this.lastIns.index + 1 : this.visibleIndexOf(node);
+    this.lastIns = { node, index };
+    return { t: 'ins', index, text: op.c };
   }
 }

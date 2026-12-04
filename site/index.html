@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>crdt-collab-editor — Planned</title>
-<meta name="description" content="Plan for a real-time collaborative text editor built on a hand-written sequence CRDT with WebSocket sync, offline merge, presence and a convergence test harness. Planned, not yet built.">
+<title>crdt-collab-editor — In progress</title>
+<meta name="description" content="Plan for a real-time collaborative text editor built on a hand-written sequence CRDT with WebSocket sync, offline merge, presence and a convergence test harness. In progress: CRDT, harness, sync server, persistence and editor built and tested.">
 <meta name="color-scheme" content="light dark">
 <style>
   :root {
@@ -85,10 +85,10 @@
 
 <header>
   <div class="wrap">
-    <span class="badge">Planned — implementation not started yet</span>
+    <span class="badge">In progress — core built and tested, see milestone status</span>
     <h1>crdt-collab-editor</h1>
     <p class="lede">A real-time collaborative text editor on a hand-written sequence CRDT. Several people edit one document at once, including offline, and every copy converges to the same text.</p>
-    <a class="btn" href="https://github.com/monishchaparla/crdt-collab-editor">View the plan on GitHub</a>
+    <a class="btn" href="/doc/demo">Open the editor</a> <a class="btn" href="https://github.com/monishchaparla/crdt-collab-editor">Source on GitHub</a>
   </div>
 </header>
 
@@ -129,18 +129,18 @@
     <h2 id="milestones">Milestones</h2>
     <div class="table-scroll">
       <table>
-        <caption>All milestones are not started.</caption>
-        <thead><tr><th scope="col">#</th><th scope="col">Milestone</th><th scope="col">Done when</th></tr></thead>
+        <caption>Status as of December 2026. Done means code plus a passing test or recorded run in the repository.</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Milestone</th><th scope="col">Done when</th><th scope="col">Status</th></tr></thead>
         <tbody>
-          <tr><th scope="row">M0</th><td>Scaffold and protocol</td><td>Workspaces build, CI runs, wire protocol documented.</td></tr>
-          <tr><th scope="row">M1</th><td>RGA core</td><td>Insert, delete, integrate; tests for concurrent, duplicate and out-of-order operations.</td></tr>
-          <tr><th scope="row">M2</th><td>Convergence harness</td><td>Seeded simulation asserts identical final state; failures replayable.</td></tr>
-          <tr><th scope="row">M3</th><td>Sync server</td><td>Two clients converge through the server; restart loses nothing acknowledged.</td></tr>
-          <tr><th scope="row">M4</th><td>Editor UI</td><td>Two tabs edit live; remote edits do not jolt the local cursor.</td></tr>
-          <tr><th scope="row">M5</th><td>Offline merge</td><td>Edit offline, reload, reconnect, all replicas match; automated partition test.</td></tr>
-          <tr><th scope="row">M6</th><td>Presence</td><td>Named cursors anchored to character IDs, cleaned up on disconnect.</td></tr>
-          <tr><th scope="row">M7</th><td>Persistence</td><td>Survives restart; snapshot-then-replay equals full replay.</td></tr>
-          <tr><th scope="row">M8</th><td>Load tests</td><td>Scenarios run; results and machine description committed.</td></tr>
+          <tr><th scope="row">M0</th><td>Scaffold and protocol</td><td>Workspaces build, CI runs, wire protocol documented.</td><td>Done</td></tr>
+          <tr><th scope="row">M1</th><td>RGA core</td><td>Insert, delete, integrate; tests for concurrent, duplicate and out-of-order operations.</td><td>Done</td></tr>
+          <tr><th scope="row">M2</th><td>Convergence harness</td><td>Seeded simulation asserts identical final state; failures replayable.</td><td>Done: 5,000 seeds, 0 failures</td></tr>
+          <tr><th scope="row">M3</th><td>Sync server</td><td>Two clients converge through the server; restart loses nothing acknowledged.</td><td>Done, including a kill -9 test</td></tr>
+          <tr><th scope="row">M4</th><td>Editor UI</td><td>Two tabs edit live; remote edits do not jolt the local cursor.</td><td>Built and deployed; two-tab check not yet recorded</td></tr>
+          <tr><th scope="row">M5</th><td>Offline merge</td><td>Edit offline, reload, reconnect, all replicas match; automated partition test.</td><td>Protocol-level tests pass; browser-level test pending</td></tr>
+          <tr><th scope="row">M6</th><td>Presence</td><td>Named cursors anchored to character IDs, cleaned up on disconnect.</td><td>Server relay and cleanup tested; rendering not yet verified with two users</td></tr>
+          <tr><th scope="row">M7</th><td>Persistence</td><td>Survives restart; snapshot-then-replay equals full replay.</td><td>Done</td></tr>
+          <tr><th scope="row">M8</th><td>Load tests</td><td>Scenarios run; results and machine description committed.</td><td>Done, see BENCHMARKS.md</td></tr>
         </tbody>
       </table>
     </div>
@@ -161,7 +161,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Planned project by Monish Chaparla. Nothing here is built yet. <a href="https://github.com/monishchaparla/crdt-collab-editor">Source and plan on GitHub</a>.</p>
+    <p>Project by Monish Chaparla, in progress. <a href="https://github.com/monishchaparla/crdt-collab-editor">Source and plan on GitHub</a>.</p>
   </div>
 </footer>
 </body>

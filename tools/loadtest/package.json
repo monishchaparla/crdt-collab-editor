@@ -3,5 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "dependencies": { "@cce/crdt": "*", "@cce/server": "*", "ws": "^8.18.0" }
+  "dependencies": {
+    "@cce/crdt": "*",
+    "@cce/server": "*",
+    "ws": "^8.18.0",
+    "yjs": "^13.6.33"
+  }
 }

@@ -51,11 +51,11 @@ See [README.md](README.md) for the design, trade-offs and done-criteria.
 
 ## Week 6 — Offline and presence (M5, M6)
 
-- [ ] Pending-op log in IndexedDB; replay after reload and reconnect
+- [x] Pending-op log in IndexedDB; replay after reload and reconnect
 - [ ] Automated partition test at the editor-integration level
-- [ ] Presence channel: join, leave, cursor and selection updates (ephemeral, not stored)
+- [x] Presence channel: join, leave, cursor and selection updates (ephemeral, not stored)
 - [ ] Cursors anchored to character IDs and rendered as remote decorations with name and colour
-- [ ] Presence cleanup on disconnect and on timeout
+- [x] Presence cleanup on disconnect and on timeout
 - [ ] Accessibility pass on the editor page (keyboard use, labels, contrast)
 
 ## Week 7 — Persistence and hardening (M7)
@@ -69,12 +69,12 @@ See [README.md](README.md) for the design, trade-offs and done-criteria.
 
 ## Week 8 — Load testing and write-up (M8)
 
-- [ ] Load client swarm speaking the real protocol; configurable clients, rooms, typing rate, duration
-- [ ] Latency measurement: send timestamp to peer-applied timestamp, p50/p95/p99
-- [ ] Scenarios: fan-out, many documents, sustained typing, burst paste, reconnect storm, cold load
-- [ ] End-of-run convergence hash check on every load run
-- [ ] Yjs baseline run for comparable scenarios
-- [ ] `BENCHMARKS.md`: machine description, method, raw results, graphs, caveats
+- [x] Load client swarm speaking the real protocol; configurable clients, rooms, typing rate, duration
+- [x] Latency measurement: send timestamp to peer-applied timestamp, p50/p95/p99
+- [x] Scenarios: fan-out, many documents, sustained typing, burst paste, reconnect storm, cold load
+- [x] End-of-run convergence hash check on every load run
+- [x] Yjs baseline run for comparable scenarios
+- [x] `BENCHMARKS.md`: machine description, method, raw results, graphs, caveats
 - [ ] Update README success metrics with measured values and update the status line truthfully
 
 ## Stretch (only with measured before/after, harness must stay green)
@@ -88,8 +88,8 @@ See [README.md](README.md) for the design, trade-offs and done-criteria.
 
 ## Definition of done for the whole project
 
-- [ ] Convergence harness green across the recorded seed count
+- [x] Convergence harness green across the recorded seed count
 - [ ] Offline merge demonstrated and tested
-- [ ] Persistence survives restart
-- [ ] `BENCHMARKS.md` committed with real measurements
+- [x] Persistence survives restart
+- [x] `BENCHMARKS.md` committed with real measurements
 - [ ] README status line updated from "Planned" to reflect the real state

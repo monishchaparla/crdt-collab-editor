@@ -1,10 +1,29 @@
-Status: Planned — implementation not started yet.
+Status: In progress — CRDT core, convergence harness (5,000 seeds, 0 failures), sync server with SQLite persistence, web editor and load tests are built and tested; browser-level checks for two-tab editing, presence rendering and offline reload are not yet recorded.
 
 # crdt-collab-editor
 
 A real-time collaborative text editor where several people edit the same document at once, including while offline, and every copy converges to the same text. The CRDT (the data structure that makes convergence possible) is written from scratch in TypeScript, then attacked with a randomised convergence test harness.
 
-Nothing in this repository is built yet. This README is the plan: scope, design, trade-offs, milestones and how success will be measured. Plan page: `site/index.html` (deployed on Vercel, link in the repo description). Week-by-week checklist: [PLAN.md](PLAN.md).
+This README started as the plan and now also records what is built. Live editor: https://crdt-collab-editor-six.vercel.app/doc/demo (open the same link in two tabs). Plan page: `site/index.html`. Week-by-week checklist with ticked items: [PLAN.md](PLAN.md). Measurements: [BENCHMARKS.md](BENCHMARKS.md).
+
+## Run it
+
+```
+npm install
+npm test              # unit, property, convergence and server integration tests
+npm run sim -- --seed 42                 # replay one simulation seed
+npm run sim -- --from 1 --count 5000     # soak run
+npm run server        # sync server on :8787 (DB_PATH, PORT, ALLOWED_ORIGINS)
+npm run dev           # editor at http://localhost:5173/app/?doc=demo
+                      # add &server=ws://localhost:8787 to sync through the server
+npm run loadtest      # load scenarios, writes tools/loadtest/results.json
+```
+
+Deviations from the plan, and why:
+
+- The web app is Vite + TypeScript, not Next.js. It is a static page, so it deploys to the existing Vercel site with no server runtime.
+- Vercel cannot host a long-lived WebSocket server, so the public deployment syncs between tabs of one browser over `BroadcastChannel`, using the same state-vector handshake as the server. Hosting the sync server needs a separate host; set `VITE_SYNC_URL` (wss) at build time to use it.
+- SQLite is Node's built-in `node:sqlite` rather than better-sqlite3, so there is no native module to compile.
 
 ## Problem
 
@@ -205,6 +224,15 @@ Metrics recorded for each scenario:
 | Item | State |
 | --- | --- |
 | Plan, README, plan page | Written |
-| Everything under Milestones | Not started |
+| M0 scaffold, CI, protocol doc | Done (`docs/protocol.md`, GitHub Actions) |
+| M1 RGA core | Done (`packages/crdt/src/rga.ts`) |
+| M2 convergence harness | Done: 5,000 seeds, 2.07M ops, 0 failures (`docs/convergence-results.md`) |
+| M3 sync server | Done, including a kill -9 durability test |
+| M4 editor UI | Built and deployed; single-tab editing checked in a browser, two-tab check not yet recorded |
+| M5 offline merge | Offline edit, reload under a new replica id, reconnect: tested at protocol level; IndexedDB path not covered by an automated test |
+| M6 presence | Relay, character-id anchors and disconnect cleanup tested; cursor rendering not yet checked with two users |
+| M7 persistence | Done: snapshot + tail load, snapshot-then-replay equals full replay |
+| M8 load testing | Done: see BENCHMARKS.md |
+| M9 stretch | Not started (one measured fix shipped: O(1) index for typed runs) |
 
-This repository will be updated milestone by milestone. The status line at the top will change only when real code and passing tests exist.
+The status line at the top changes only when real code and passing tests exist.

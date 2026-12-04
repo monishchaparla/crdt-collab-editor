@@ -130,3 +130,21 @@ describe('CRDT properties (fast-check)', () => {
     );
   });
 });
+
+describe('editor change stream', () => {
+  it('replaying reported changes onto a plain string reproduces the text', () => {
+    fc.assert(
+      fc.property(fc.array(editArb, { maxLength: 40 }), fc.integer({ min: 1, max: 7 }), (edits, batch) => {
+        const ops = concurrentOps(edits).flat();
+        const d = new Doc('view');
+        let mirror = '';
+        for (let i = 0; i < ops.length; i += batch) {
+          for (const c of d.apply(ops.slice(i, i + batch).reverse())) {
+            mirror = c.t === 'ins' ? mirror.slice(0, c.index) + c.text + mirror.slice(c.index) : mirror.slice(0, c.index) + mirror.slice(c.index + c.length);
+          }
+          expect(mirror).toBe(d.toString());
+        }
+      }),
+    );
+  });
+});
