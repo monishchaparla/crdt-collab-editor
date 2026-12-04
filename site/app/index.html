@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ribbon, a CRDT text editor</title>
+    <meta name="description" content="A collaborative plain-text editor on a hand-written RGA CRDT. Edit in two tabs, go offline, reconnect, and watch every copy converge." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap"
+    />
+    <script type="module" crossorigin src="/app/assets/index-CNeSozJr.js"></script>
+    <link rel="stylesheet" crossorigin href="/app/assets/index-BOmJDLf0.css">
+  </head>
+  <body>
+    <a class="skip" href="#editor">Skip to the document</a>
+    <header class="bar">
+      <div class="brand">
+        <a class="wordmark" href="/" title="Project page">Ribbon</a>
+        <span class="doc">document <span id="doc-id"></span></span>
+      </div>
+      <ul id="peers" class="peers" aria-label="People in this document"></ul>
+      <div class="controls">
+        <label class="name">Your name <input id="name" maxlength="40" autocomplete="nickname" /></label>
+        <button id="share" type="button">Copy link</button>
+        <button id="new" type="button">New document</button>
+        <button id="net" type="button" class="net">Go offline</button>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <main class="desk">
+      <section class="page" aria-label="Editor">
+        <div id="editor"></div>
+      </section>
+
+      <aside class="ledger" aria-labelledby="ledger-title">
+        <h2 id="ledger-title">What this copy knows</h2>
+        <p id="mode" class="mode"></p>
+        <p id="restored" class="restored"></p>
+        <dl class="stats">
+          <div><dt>Characters</dt><dd id="stat-chars">0</dd></div>
+          <div><dt>Tombstones</dt><dd id="stat-tombs">0</dd></div>
+          <div><dt>Waiting to send</dt><dd id="stat-unsent">0</dd></div>
+          <div><dt>Waiting on a dependency</dt><dd id="stat-buffered">0</dd></div>
+          <div><dt>This tab's replica</dt><dd id="stat-replica"></dd></div>
+        </dl>
+        <h3>State vector</h3>
+        <p class="hint">Highest operation seen from each replica. Two copies with the same vector hold the same text.</p>
+        <table class="sv">
+          <thead><tr><th scope="col">Replica</th><th scope="col">Ops</th></tr></thead>
+          <tbody id="sv"></tbody>
+        </table>
+        <p id="sv-empty" class="hint">Nothing typed yet.</p>
+      </aside>
+    </main>
+
+    <section class="tape" aria-labelledby="tape-title">
+      <div class="tape-head">
+        <h2 id="tape-title">Every character, in document order</h2>
+        <p class="hint">Underline colour is the author. Hollow cells are deleted characters kept as tombstones so late edits still find their place. <span id="ribbon-note"></span></p>
+      </div>
+      <div id="ribbon" class="ribbon" aria-hidden="true"></div>
+    </section>
+  </body>
+</html>

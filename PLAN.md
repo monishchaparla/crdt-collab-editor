@@ -43,10 +43,10 @@ See [README.md](README.md) for the design, trade-offs and done-criteria.
 
 ## Week 5 — Editor UI (M4)
 
-- [ ] Next.js app with a document route (`/doc/[id]`) and a "new document" action
-- [ ] CodeMirror 6 editor bound to the CRDT: map editor changes to ops, apply remote ops as editor transactions
+- [x] Web app with a document route (`/doc/[id]`) and a "new document" action (Vite + TypeScript instead of Next.js: the app is static, so it deploys to the existing Vercel site with no server runtime)
+- [x] CodeMirror 6 editor bound to the CRDT: map editor changes to ops, apply remote ops as editor transactions
 - [ ] Preserve local selection when remote ops land
-- [ ] Connection status indicator (online, reconnecting, offline)
+- [x] Connection status indicator (online, reconnecting, offline)
 - [ ] Manual test: two browser tabs, live typing both ways
 
 ## Week 6 — Offline and presence (M5, M6)
