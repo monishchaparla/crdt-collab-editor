@@ -97,6 +97,11 @@ export class Doc {
     return this.pending.size;
   }
 
+  /** Discard buffered ops (used by the server to cap memory from bad peers). */
+  clearPending(): void {
+    this.pending.clear();
+  }
+
   // ---- local edits -------------------------------------------------------
 
   insert(index: number, text: string): InsertOp[] {
